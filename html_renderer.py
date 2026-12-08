@@ -60,6 +60,24 @@ def _css_string(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\n', ' ') + '"'
 
 
+def render_document_pdf(doc_html):
+    """Return a BytesIO holding the PDF, typeset from a COMPLETE HTML document.
+
+    No wrapper, no cover band, no running footer: the document brings its own
+    @page rule, its own paper size and its own styling, and is rendered as it
+    stands. This is what the expedition bundle sends — gate registers in A4
+    landscape, the contract of employment in portrait — where the layout is the
+    point and a house wrapper would fight it.
+
+    render_climb_pdf() above is the other case: a fragment of body HTML written
+    for email, which has no print layout of its own and is given one here.
+    """
+    buf = io.BytesIO()
+    HTML(string=doc_html, base_url=HERE + '/').write_pdf(buf)
+    buf.seek(0)
+    return buf
+
+
 def render_climb_pdf(body_html, title='Your Kilimanjaro climb', prepared_by='',
                      contact='', date_text='', logo_url=''):
     """Return a BytesIO holding the PDF."""
